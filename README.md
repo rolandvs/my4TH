@@ -12,5 +12,9 @@ When trying to compile the my4TH-tool under OSX the stuff that uses semaphores r
 In this repo we try to fix this.
 
 
+## Examples
+
+In the [`example`](examples/) directory you will find some forth programs.
+
 
 
