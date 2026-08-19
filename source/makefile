@@ -4,48 +4,73 @@
 
 
 SRC = my4th_microcode.c mynor_microcode.c my4th-xs_microcode.c \
-      vcd.c cpu.c ioports.c eeprom.c input.c uart.c timing.c \
-      forthfmt.c opsystem.c xfer-uart.c transfer.c main.c
+			vcd.c cpu.c ioports.c eeprom.c input.c uart.c timing.c \
+			forthfmt.c opsystem.c xfer-uart.c transfer.c main.c
+
+
+# variable output directory
+OUTPUTDIR ?= build
+override OUTPUTDIR := $(patsubst %/,%,$(OUTPUTDIR))/
+OUTDIR := $(patsubst %/,%,$(OUTPUTDIR))
+
 
 TARGET = $(OUTPUTDIR)my4th
+OBJ    = $(addprefix $(OUTPUTDIR),$(SRC:.c=.o))
+DEP    = $(OBJ:.o=.d)
+
 
 CC = gcc
 
 ifeq ($(DEBUG),y)
-  DEBFLAGS = -O -g -D_DEBUG -DDEBUG
+	DEBFLAGS = -O -g -D_DEBUG -DDEBUG
 else
-  DEBFLAGS = -O2
+	DEBFLAGS = -O2
 endif
 
-HOST:= LINUX
+# add OSX too
 ifeq '$(strip $(basename $(notdir $(SHELL))))' 'cmd'
-HOST:= WINDOWS
+	HOST:= WINDOWS
+else ifeq '$(suffix $(SHELL))' '.exe'
+	HOST:= WINDOWS
+else ifeq '$(shell uname -s)' 'Darwin'
+	HOST := OSX
+else
+	HOST := LINUX
 endif
-ifeq '$(suffix $(SHELL))' '.exe'
-HOST:= WINDOWS
-endif
+
 
 ifeq ($(HOST),WINDOWS)
-  CFLAGS = -D_WINDOWS
+	CFLAGS = -D_WINDOWS
+else ifeq ($(HOST),OSX)
+	CFLAGS = -pthread -D_LINUX -D_OSX
 else
-  CFLAGS = -pthread -D_LINUX
+	CFLAGS = -pthread -D_LINUX
 endif
 
+DEPFLAGS = -MMD -MP
 CFLAGS += -Wall $(DEBFLAGS)
 
-all: .depend $(TARGET)
 
-$(TARGET): $(SRC:.c=.o)
-	$(CC) $(CFLAGS) -o $(TARGET) $^
+all: $(TARGET)
+
+$(TARGET): $(OBJ)
+	$(CC) $(CFLAGS) -o $@ $^
+
+$(OUTPUTDIR)%.o: %.c | $(OUTDIR)
+	$(CC) $(CFLAGS) $(DEPFLAGS) -c -o $@ $<
+
+$(OUTDIR):
+	mkdir -p $(OUTDIR)
 
 clean:
-	rm -f *.o $(TARGET) $(TARGET).exe *~ core .depend *.bak
-
-depend .depend dep:
-	$(CC) $(CFLAGS) -M *.c > $@
+	rm -rf $(OUTDIR)
+	rm -f *~ core *.bak
 
 
-ifeq (.depend,$(wildcard .depend))
-include .depend
-endif
+depend dep:
+	@echo "dependencies are generated automatically (-MMD)"
+
+-include $(DEP)
+
+.PHONY: all clean depend dep
 
