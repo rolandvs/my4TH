@@ -1,0 +1,8 @@
+# ignore
+
+# if any
+build/
+# annoying
+.DS_Store
+# intermediate output
+*.o
