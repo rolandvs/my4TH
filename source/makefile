@@ -42,7 +42,7 @@ endif
 ifeq ($(HOST),WINDOWS)
 	CFLAGS = -D_WINDOWS
 else ifeq ($(HOST),OSX)
-	CFLAGS = -pthread -D_LINUX -D_OSX
+	CFLAGS = -pthread -D_LINUX -D_NO_POSIX_SEM
 else
 	CFLAGS = -pthread -D_LINUX
 endif

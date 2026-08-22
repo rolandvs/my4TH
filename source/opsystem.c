@@ -160,7 +160,7 @@ void OsTaskExit(int exitcode)
  * it: sem_init() always fails with ENOSYS, and sem_timedwait() does not
  * exist at all. Emulate with mutex + condition variable there.
  * ------------------------------------------------------------------- */
-#ifdef _OSX
+#ifdef _NO_POSIX_SEM
 
 typedef struct
 {
@@ -245,7 +245,7 @@ static inline int possem_wait(possem_t *s)
 static inline int possem_timedwait(possem_t *s, const struct timespec *abstime)
   { return sem_timedwait(s, abstime); }
 
-#endif /* _OSX */
+#endif /* _NO_POSIX_SEM */
 /**********************************************************/
 
 
